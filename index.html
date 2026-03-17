@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Geometry Dash Clone</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+    }
+    canvas {
+      display: block;
+      margin: auto;
+      background: #111;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 800;
+canvas.height = 400;
+
+// Player
+const player = {
+  x: 100,
+  y: 300,
+  size: 30,
+  dy: 0,
+  gravity: 0.6,
+  jumpPower: -12,
+  grounded: true
+};
+
+// Obstacles
+let obstacles = [];
+let frame = 0;
+let speed = 5;
+let gameOver = false;
+
+// Controls
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && player.grounded) {
+    player.dy = player.jumpPower;
+    player.grounded = false;
+  }
+});
+
+// Game Loop
+function update() {
+  if (gameOver) return;
+
+  frame++;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Ground
+  ctx.fillStyle = "#444";
+  ctx.fillRect(0, 330, canvas.width, 70);
+
+  // Player physics
+  player.dy += player.gravity;
+  player.y += player.dy;
+
+  if (player.y >= 300) {
+    player.y = 300;
+    player.dy = 0;
+    player.grounded = true;
+  }
+
+  // Draw player
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  // Spawn obstacles
+  if (frame % 90 === 0) {
+    obstacles.push({
+      x: canvas.width,
+      y: 300,
+      size: 30
+    });
+  }
+
+  // Draw & update obstacles
+  ctx.fillStyle = "red";
+  for (let i = 0; i < obstacles.length; i++) {
+    let obs = obstacles[i];
+    obs.x -= speed;
+
+    ctx.fillRect(obs.x, obs.y, obs.size, obs.size);
+
+    // Collision
+    if (
+      player.x < obs.x + obs.size &&
+      player.x + player.size > obs.x &&
+      player.y < obs.y + obs.size &&
+      player.y + player.size > obs.y
+    ) {
+      gameOver = true;
+      alert("Game Over!");
+      location.reload();
+    }
+  }
+
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
